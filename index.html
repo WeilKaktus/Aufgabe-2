@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trigonometrie Trainer: Aufgabe 2</title>
+    <!-- Tailwind CSS für modernes, ansprechendes Design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Spezifische Schriftarten für mathematische Symbole */
+        .math-font {
+            font-family: "Times New Roman", Times, serif;
+        }
+        /* Sanfter Übergang für Tab-Wechsel */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen p-4 md:p-8 font-sans">
+
+    <div class="max-w-6xl mx-auto bg-white shadow-xl rounded-2xl overflow-hidden flex flex-col md:flex-row">
+        
+        <!-- LINKE SPALTE: Interaktion & Visualisierung -->
+        <div class="md:w-5/12 bg-gray-50 border-r border-gray-200 p-6 flex flex-col">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">Die Planfigur</h2>
+                <p class="text-gray-600 text-sm leading-relaxed">
+                    Bewege den Schieberegler unten, um den <strong>Außenwinkel bei B</strong> zu verändern. 
+                    Beobachte direkt, wie sich das Dreieck ABC verformt und wie sich die gesuchte Seite <span class="math-font italic font-bold">AC</span> dynamisch anpasst.
+                </p>
+            </div>
+
+            <!-- Interaktives Canvas für das Dreieck -->
+            <div class="flex-grow flex items-center justify-center bg-white rounded-xl shadow-inner border border-gray-200 p-2 overflow-hidden">
+                <canvas id="triangleCanvas" width="400" height="300" class="w-full h-auto max-w-full"></canvas>
+            </div>
+
+            <!-- Schieberegler für den Außenwinkel -->
+            <div class="mt-8 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                <label class="block text-sm font-bold text-gray-700 mb-2">
+                    Außenwinkel bei B einstellen: <span id="extDisplay" class="text-blue-600 text-lg">135.0°</span>
+                </label>
+                <input 
+                    type="range" 
+                    id="extSlider"
+                    min="120.0" 
+                    max="160.0" 
+                    step="0.5" 
+                    value="135" 
+                    class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                />
+                <div class="flex justify-between text-xs text-gray-400 mt-2">
+                    <span>Spitzerer Winkel</span>
+                    <span>Flacherer Winkel</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- RECHTE SPALTE: Didaktische Erklärung -->
+        <div class="md:w-7/12 p-6 md:p-8 flex flex-col">
+            <h1 class="text-3xl font-bold text-gray-900 mb-6">Aufgabe 2: Schritt-für-Schritt</h1>
+            
+            <!-- Navigation Tabs für die einzelnen Aufgabenteile -->
+            <div id="tabHeaders" class="flex flex-wrap gap-2 mb-6">
+                <button class="tab-btn px-4 py-2 rounded-lg font-medium text-sm transition-colors bg-blue-600 text-white shadow-md" data-tab="1">
+                    Schritt 1: Winkel β
+                </button>
+                <button class="tab-btn px-4 py-2 rounded-lg font-medium text-sm transition-colors bg-gray-100 text-gray-600 hover:bg-gray-200" data-tab="2">
+                    Schritt 2: Winkel γ
+                </button>
+                <button class="tab-btn px-4 py-2 rounded-lg font-medium text-sm transition-colors bg-gray-100 text-gray-600 hover:bg-gray-200" data-tab="3">
+                    Schritt 3: Sinussatz
+                </button>
+                <button class="tab-btn px-4 py-2 rounded-lg font-medium text-sm transition-colors bg-gray-100 text-gray-600 hover:bg-gray-200" data-tab="4">
+                    Schritt 4: Berechnen
+                </button>
+            </div>
+
+            <!-- TAB-INHALTE -->
+            <div class="flex-grow overflow-y-auto pr-2">
+                
+                <!-- TAB 1: Winkel beta -->
+                <div id="tabContent-1" class="tab-content fade-in">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Schritt 1: Innenwinkel β bei B bestimmen</h3>
+                    <p class="mb-4 text-gray-700 leading-relaxed">
+                        Ein gestreckter Winkel auf einer geraden Linie beträgt immer genau <span class="math-font">180°</span>. 
+                        Der Innenwinkel <span class="math-font italic font-bold">β</span> und der gegebene Außenwinkel bei B sind sogenannte <strong>Nebenwinkel</strong>. Zusammen ergeben sie genau <span class="math-font">180°</span>.
+                    </p>
+                    <p class="mb-2 text-gray-700 font-semibold">Rechnung für den aktuellen Reglerwert:</p>
+                    
+                    <div class="bg-gray-50 p-4 rounded-lg math-font text-xl overflow-x-auto my-4 text-gray-900 border border-gray-200 shadow-inner">
+                        <div class="flex items-center mb-2">
+                            <span class="italic font-bold">β</span> = 180° - Außenwinkel
+                        </div>
+                        <div class="flex items-center text-blue-700 font-bold">
+                            <span class="italic">β</span> = 180° - <span id="mathExtVal">135</span>° = <span id="mathBetaVal">45</span>°
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: Winkel gamma -->
+                <div id="tabContent-2" class="tab-content fade-in hidden">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Schritt 2: Innenwinkel γ bei C bestimmen</h3>
+                    <p class="mb-4 text-gray-700 leading-relaxed">
+                        Die Summe aller Innenwinkel in jedem Dreieck ist eine feste Naturkonstante und beträgt immer genau <strong>180°</strong>. 
+                        Da wir den Winkel bei A (<span class="math-font">105°</span>) aus der Aufgabe bereits kennen und <span class="math-font italic">β</span> im ersten Schritt berechnet haben, fehlt uns nur noch <span class="math-font italic">γ</span>.
+                    </p>
+                    <p class="mb-2 text-gray-700 font-semibold">Rechnung für den aktuellen Reglerwert:</p>
+                    
+                    <div class="bg-gray-50 p-4 rounded-lg math-font text-xl overflow-x-auto my-4 text-gray-900 border border-gray-200 shadow-inner">
+                        <div class="flex items-center mb-2">
+                            <span class="italic font-bold">γ</span> = 180° - 105° - <span class="italic">β</span>
+                        </div>
+                        <div class="flex items-center text-blue-700 font-bold">
+                            <span class="italic">γ</span> = 180° - 105° - <span id="mathBetaVal2">45</span>° = <span id="mathGammaVal">30</span>°
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: Sinussatz aufstellen -->
+                <div id="tabContent-3" class="tab-content fade-in hidden">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Schritt 3: Den Sinussatz für unser Dreieck aufstellen</h3>
+                    <p class="mb-4 text-gray-700 leading-relaxed">
+                        Der Sinussatz besagt, dass das Verhältnis aus einer Seitenlänge und dem Sinus ihres gegenüberliegenden Winkels in einem Dreieck immer konstant ist. 
+                    </p>
+                    <ul class="list-disc pl-5 mb-4 text-gray-700 space-y-2">
+                        <li>Die gesuchte Seite <span class="math-font italic font-bold">|AC|</span> liegt dem Winkel <span class="math-font italic font-bold">β</span> gegenüber.</li>
+                        <li>Die gegebene Seite <span class="math-font italic font-bold">|AB| = 8 cm</span> liegt dem Winkel <span class="math-font italic font-bold">γ</span> gegenüber.</li>
+                    </ul>
+                    <p class="mb-2 text-gray-700 font-semibold">Die Formel lautet daher:</p>
+                    
+                    <div class="bg-gray-50 p-4 rounded-lg math-font text-xl overflow-x-auto my-4 text-gray-900 border border-gray-200 shadow-inner">
+                        <div class="flex items-center justify-center my-2">
+                            <span class="inline-flex flex-col items-center align-middle mx-1 text-base leading-tight font-bold text-blue-700">
+                                <span class="border-b border-blue-700 px-1 w-full text-center">|AC|</span>
+                                <span class="px-1 w-full text-center">sin(β)</span>
+                            </span>
+                            <span class="mx-4 text-black font-normal">=</span>
+                            <span class="inline-flex flex-col items-center align-middle mx-1 text-base leading-tight">
+                                <span class="border-b border-gray-800 px-1 w-full text-center">|AB|</span>
+                                <span class="px-1 w-full text-center">sin(γ)</span>
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-center mt-4 text-sm font-sans text-gray-500">
+                            Wir stellen die Formel nach der gesuchten Strecke |AC| um, indem wir mit sin(β) multiplizieren:
+                        </div>
+                        <div class="flex items-center justify-center mt-3">
+                            <span class="font-bold text-blue-700 italic">|AC| = </span>
+                            <span class="inline-flex flex-col items-center align-middle mx-1 text-base leading-tight font-bold text-blue-700">
+                                <span class="border-b border-blue-700 px-1 w-full text-center">|AB| · sin(β)</span>
+                                <span class="px-1 w-full text-center">sin(γ)</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 4: Berechnen -->
+                <div id="tabContent-4" class="tab-content fade-in hidden">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Schritt 4: Einsetzen und exakt ausrechnen</h3>
+                    
+                    <div id="exerciseHint" class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-4 text-sm text-blue-900 rounded-r-lg">
+                        <strong>Hinweis:</strong> Schiebe den Regler links auf genau <strong>135.0°</strong>, um die exakten Werte und die handschriftliche Bruchrechnung aus deiner Buchaufgabe freizuschalten!
+                    </div>
+
+                    <!-- Dynamische Live-Rechnung -->
+                    <div class="bg-gray-50 p-4 rounded-lg math-font text-xl overflow-x-auto my-4 text-gray-900 border border-gray-200 shadow-inner">
+                        <div class="flex items-center mb-4 font-semibold text-gray-600 text-sm font-sans">
+                            Aktuelle Werte am Regler:
+                        </div>
+                        <div class="flex items-center mb-6">
+                            <span class="italic font-bold">|AC|</span> = 
+                            <span class="inline-flex flex-col items-center align-middle mx-1 text-base leading-tight">
+                              <span class="border-b border-gray-800 px-1 w-full text-center">8 · sin(<span class="live-beta">45</span>°)</span>
+                              <span class="px-1 w-full text-center">sin(<span class="live-gamma">30</span>°)</span>
+                            </span>
+                        </div>
+
+                        <!-- Dieser Teil schaltet sich nur bei 135° frei -->
+                        <div id="exactCalculation" class="hidden border-t border-gray-300 pt-4 mt-4">
+                            <div class="text-sm font-sans text-green-700 bg-green-50 p-3 rounded-lg border border-green-200 mb-4">
+                                <strong>Perfekt!</strong> Du hast den exakten Buch-Wert eingestellt. Ohne Taschenrechner setzen wir jetzt unser Tabellenwissen ein:
+                                <br>sin(45°) = <span class="inline-flex flex-col items-center text-xs align-middle"><span class="border-b border-gray-700 font-bold">√2</span><span>2</span></span> &nbsp;und&nbsp; sin(30°) = <span class="inline-flex flex-col items-center text-xs align-middle"><span class="border-b border-gray-700 font-bold">1</span><span>2</span></span>.
+                            </div>
+                            
+                            <div class="flex items-center mb-4">
+                                <span class="italic font-bold">|AC|</span> = 
+                                <span class="inline-flex flex-col items-center align-middle mx-1 text-base leading-tight">
+                                  <span class="border-b border-gray-800 px-1 w-full text-center">8 · <span class="inline-flex flex-col items-center text-xs align-middle"><span class="border-b border-gray-800">√2</span><span>2</span></span></span>
+                                  <span class="px-1 w-full text-center"><span class="inline-flex flex-col items-center text-xs align-middle"><span class="border-b border-gray-800">1</span><span>2</span></span></span>
+                                </span>
+                            </div>
+
+                            <div class="flex items-center mb-4">
+                                <span class="italic font-bold">|AC|</span> = 
+                                <span class="inline-flex flex-col items-center align-middle mx-1 text-base leading-tight">
+                                  <span class="border-b border-gray-800 px-1 w-full text-center">4 · √2</span>
+                                  <span class="px-1 w-full text-center"><span class="inline-flex flex-col items-center text-xs align-middle"><span class="border-b border-gray-800">1</span><span>2</span></span></span>
+                                </span>
+                            </div>
+
+                            <div class="text-sm font-sans text-gray-500 my-3">
+                                Wir dividieren durch einen Bruch, indem wir mit seinem Kehrwert multiplizieren (also einfach mal 2 rechnen):
+                            </div>
+
+                            <div class="flex items-center mb-4">
+                                <span class="italic font-bold">|AC|</span> = 4 · √2 · 2
+                            </div>
+
+                            <div class="flex items-center mt-2 border-t border-gray-200 pt-3">
+                                <span class="mr-4 font-sans text-gray-600">Exakte Lösung aus dem Buch:</span>
+                                <span class="font-bold text-green-700 italic text-2xl">|AC| = 8 · √2 cm</span>
+                            </div>
+                            <div class="text-sm font-sans text-gray-400 mt-1">
+                                (Das entspricht gerundet ca. 11,31 cm)
+                            </div>
+                        </div>
+
+                        <!-- Fallback wenn nicht 135 Grad eingestellt sind -->
+                        <div id="approxCalculation" class="block border-t border-gray-300 pt-4 mt-4">
+                            <div class="flex items-center">
+                                <span class="mr-4 font-sans text-gray-600">Gerundeter Wert für diesen Winkel:</span>
+                                <span class="font-bold text-blue-700 italic text-2xl">|AC| ≈ <span id="approxResult">11.31</span> cm</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        
+    </div>
+
+    <!-- JAVASCRIPT: Steuerung für Visualisierung und Interaktion -->
+    <script>
+        // --- Variablen & Initialisierung ---
+        let extAngle = 135; // Standard Außenwinkel bei B
+        const canvas = document.getElementById('triangleCanvas');
+        const ctx = canvas.getContext('2d');
+        const extSlider = document.getElementById('extSlider');
+        const extDisplay = document.getElementById('extDisplay');
+
+        // Dynamische Mathematik-Elemente
+        const mathExtVal = document.getElementById('mathExtVal');
+        const mathBetaVal = document.getElementById('mathBetaVal');
+        const mathBetaVal2 = document.getElementById('mathBetaVal2');
+        const mathGammaVal = document.getElementById('mathGammaVal');
+        const approxResult = document.getElementById('approxResult');
+
+        // Live Klassen in den Formeln
+        const liveBetas = document.querySelectorAll('.live-beta');
+        const liveGammas = document.querySelectorAll('.live-gamma');
+        
+        // Ergebnisboxen
+        const exactCalculation = document.getElementById('exactCalculation');
+        const approxCalculation = document.getElementById('approxCalculation');
+        const exerciseHint = document.getElementById('exerciseHint');
+
+        // --- Canvas Zeichen-Funktion ---
+        function drawTriangle() {
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            // Canvas leeren
+            ctx.clearRect(0, 0, width, height);
+            
+            // Fester Maßstab (cm in Pixel)
+            const scale = 17; 
+            
+            // Gegebene Werte aus der Aufgabe
+            const AB_cm = 8;
+            const alpha_deg = 105;
+            
+            // Winkel berechnen
+            const beta_deg = 180 - extAngle;
+            const gamma_deg = 180 - alpha_deg - beta_deg;
+            
+            // Sinussatz: b / sin(beta) = c / sin(gamma) -> b = c * sin(beta) / sin(gamma)
+            const beta_rad = beta_deg * (Math.PI / 180);
+            const gamma_rad = gamma_deg * (Math.PI / 180);
+            const AC_cm = (AB_cm * Math.sin(beta_rad)) / Math.sin(gamma_rad);
+            
+            // Koordinaten der Eckpunkte bestimmen (zentriert und vor Überlagerung geschützt)
+            const startX = 110; 
+            const startY = 230; 
+            
+            const A = { x: startX, y: startY };
+            const B = { x: startX + AB_cm * scale, y: startY };
+            
+            // C berechnen
+            const alpha_rad = -alpha_deg * (Math.PI / 180);
+            const C = {
+                x: A.x + AC_cm * scale * Math.cos(alpha_rad),
+                y: A.y + AC_cm * scale * Math.sin(alpha_rad)
+            };
+            
+            // --- Zeichnen ---
+
+            // 1. Hintergrund-Gitter zeichnen
+            ctx.strokeStyle = '#f3f4f6';
+            ctx.lineWidth = 1;
+            for(let i = 0; i < width; i += scale) {
+                ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, height); ctx.stroke();
+            }
+            for(let i = 0; i < height; i += scale) {
+                ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(width, i); ctx.stroke();
+            }
+
+            // 2. Dreiecksfläche färben
+            ctx.beginPath();
+            ctx.moveTo(A.x, A.y);
+            ctx.lineTo(B.x, B.y);
+            ctx.lineTo(C.x, C.y);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(59, 130, 246, 0.08)';
+            ctx.fill();
+
+            // 3. Verlängerung der Grundseite nach rechts (gestrichelt)
+            ctx.beginPath();
+            ctx.setLineDash([5, 5]);
+            ctx.moveTo(B.x, B.y);
+            ctx.lineTo(B.x + 55, B.y);
+            ctx.strokeStyle = '#9ca3af';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.setLineDash([]); // Zurücksetzen
+
+            // 4. Hauptumriss des Dreiecks zeichnen
+            ctx.beginPath();
+            ctx.moveTo(A.x, A.y);
+            ctx.lineTo(B.x, B.y);
+            ctx.lineTo(C.x, C.y);
+            ctx.closePath();
+            ctx.strokeStyle = '#1e3a8a';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // 5. Winkelbogen bei A (105°) einzeichnen
+            ctx.beginPath();
+            ctx.arc(A.x, A.y, 25, 0, alpha_rad, true);
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // 6. Innenwinkelbogen bei B (β) einzeichnen
+            ctx.beginPath();
+            const angleBC = Math.atan2(C.y - B.y, C.x - B.x);
+            ctx.arc(B.x, B.y, 25, Math.PI, angleBC, false);
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // 7. Außenwinkelbogen bei B einzeichnen
+            ctx.beginPath();
+            ctx.arc(B.x, B.y, 30, 0, angleBC, true);
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.1)';
+            ctx.fill();
+
+            // 8. Eckpunkt-Buchstaben (Sicherheitsabstand!)
+            ctx.font = 'bold 16px "Times New Roman", Times, serif';
+            ctx.fillStyle = '#111827';
+            ctx.fillText('A', A.x - 20, A.y + 5);
+            ctx.fillText('B', B.x + 10, B.y + 5);
+            ctx.fillText('C', C.x - 12, C.y - 15);
+            
+            // 9. Längen- und Winkelbeschriftungen (Mathematisch berechnete Positionen ohne Überlagerung)
+            ctx.font = '14px "Times New Roman", Times, serif';
+            
+            // Strecke AB unten
+            ctx.fillStyle = '#4b5563';
+            ctx.fillText('8 cm', A.x + (B.x - A.x) / 2 - 15, A.y + 22);
+            
+            // Strecke AC (Vektorbasiert berechnete Position senkrecht zur Linie AC!)
+            const dx = C.x - A.x;
+            const dy = C.y - A.y;
+            const len = Math.sqrt(dx * dx + dy * dy);
+            const nx = -dy / len; // Normalenvektor nach oben-links
+            const ny = dx / len;
+            const labelX = A.x + dx / 2 + nx * 20;
+            const labelY = A.y + dy / 2 + ny * 20;
+            
+            ctx.fillStyle = '#1d4ed8';
+            ctx.textAlign = 'center';
+            ctx.fillText('|AC| ≈ ' + AC_cm.toFixed(2) + ' cm', labelX, labelY);
+            ctx.textAlign = 'left'; // Reset
+
+            // Winkel α (105°) im Bogen zentriert
+            const bisectorAlpha = alpha_rad / 2;
+            ctx.fillStyle = '#047857';
+            ctx.fillText('105°', A.x + 32 * Math.cos(bisectorAlpha) - 10, A.y + 32 * Math.sin(bisectorAlpha) + 5);
+
+            // Winkel β im Bogen zentriert
+            const bisectorBeta = Math.PI - beta_rad / 2;
+            ctx.fillStyle = '#1d4ed8';
+            ctx.fillText('β', B.x + 35 * Math.cos(bisectorBeta) - 5, B.y + 35 * Math.sin(bisectorBeta) + 5);
+
+            // Außenwinkel (z.B. 135°) im Bogen zentriert
+            const bisectorExt = angleBC / 2;
+            ctx.fillStyle = '#b45309';
+            ctx.fillText(extAngle.toFixed(1) + '°', B.x + 45 * Math.cos(bisectorExt) - 10, B.y + 45 * Math.sin(bisectorExt) + 5);
+        }
+
+        // --- Werte in Echtzeit aktualisieren ---
+        function updateCalculations() {
+            const extAngleVal = parseFloat(extSlider.value);
+            const beta = 180 - extAngleVal;
+            const gamma = 180 - 105 - beta;
+
+            // Texte updaten
+            extDisplay.textContent = extAngleVal.toFixed(1) + '°';
+            mathExtVal.textContent = extAngleVal.toFixed(1);
+            mathBetaVal.textContent = beta.toFixed(1);
+            mathBetaVal2.textContent = beta.toFixed(1);
+            mathGammaVal.textContent = gamma.toFixed(1);
+
+            // Live-Formeln updaten
+            liveBetas.forEach(el => el.textContent = beta.toFixed(1));
+            liveGammas.forEach(el => el.textContent = gamma.toFixed(1));
+
+            // Sinussatz-Wert ausrechnen
+            const betaRad = beta * (Math.PI / 180);
+            const gammaRad = gamma * (Math.PI / 180);
+            const acLength = (8 * Math.sin(betaRad)) / Math.sin(gammaRad);
+            approxResult.textContent = acLength.toFixed(2);
+
+            // Prüfen, ob exakter Buchwert von 135° eingestellt ist
+            if (Math.abs(extAngleVal - 135) < 0.01) {
+                exactCalculation.classList.remove('hidden');
+                approxCalculation.classList.add('hidden');
+                exerciseHint.classList.add('hidden');
+            } else {
+                exactCalculation.classList.add('hidden');
+                approxCalculation.classList.remove('hidden');
+                exerciseHint.classList.remove('hidden');
+            }
+        }
+
+        // --- Event-Listener für Schieberegler ---
+        extSlider.addEventListener('input', (e) => {
+            extAngle = parseFloat(e.target.value);
+            updateCalculations();
+            drawTriangle();
+        });
+
+        // --- Tab-System Steuerung ---
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const targetTab = button.getAttribute('data-tab');
+
+                // Buttons aktivieren/deaktivieren
+                tabButtons.forEach(btn => {
+                    btn.classList.remove('bg-blue-600', 'text-white', 'shadow-md');
+                    btn.classList.add('bg-gray-100', 'text-gray-600', 'hover:bg-gray-200');
+                });
+                button.classList.remove('bg-gray-100', 'text-gray-600', 'hover:bg-gray-200');
+                button.classList.add('bg-blue-600', 'text-white', 'shadow-md');
+
+                // Tab-Inhalte umschalten
+                tabContents.forEach(content => {
+                    if (content.id === `tabContent-${targetTab}`) {
+                        content.classList.remove('hidden');
+                    } else {
+                        content.classList.add('hidden');
+                    }
+                });
+            });
+        });
+
+        // Initialer Zeichen- und Rechenaufruf
+        window.addEventListener('load', () => {
+            updateCalculations();
+            drawTriangle();
+        });
+    </script>
+</body>
+</html>
